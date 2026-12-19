@@ -1,0 +1,5 @@
+<properties>
+    <property id="api_base_url" type="string">https://neteasemusicdl.onrender.com</property>
+    <property id="audio_quality" type="string">standard</property>
+    <property id="search_limit" type="number">20</property>
+</properties>
