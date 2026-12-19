@@ -1,0 +1,39 @@
+name: Build JRmusic (Forerunner 265)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-fr265:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decode Garmin Developer Key
+        run: |
+          mkdir -p /tmp/garmin
+          echo "${{ secrets.GARMIN_DEV_KEY_B64 }}" | base64 -d > /tmp/garmin/developer_key.der
+          chmod 600 /tmp/garmin/developer_key.der
+
+      - name: Build PRG for fr265
+        uses: blackshadev/connectiq-build-action@v9
+        with:
+          device: fr265
+          typeCheck: "3"
+          developerKey: /tmp/garmin/developer_key.der
+          jungle: ./monkey.jungle
+          output: ./build/JRmusic.prg
+
+      - name: Cleanup Developer Key
+        if: always()
+        run: rm -rf /tmp/garmin
+
+      - name: Upload PRG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JRmusic-fr265-prg
+          path: ./build/JRmusic.prg
+          if-no-files-found: error
