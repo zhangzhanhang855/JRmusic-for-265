@@ -1,0 +1,11 @@
+<settings>
+    <setting propertyKey="@Properties.api_base_url" title="@Strings.SettingApiBase">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
+    <setting propertyKey="@Properties.audio_quality" title="@Strings.SettingQuality">
+        <settingConfig type="list">
+            <listEntry value="standard">@Strings.QualityStandard</listEntry>
+            <listEntry value="exhigh">@Strings.QualityExhigh</listEntry>
+        </settingConfig>
+    </setting>
+</settings>
