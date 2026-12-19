@@ -1,0 +1,7 @@
+<strings>
+    <string id="AppName">JRmusic</string>
+    <string id="SettingApiBase">后端 Base URL</string>
+    <string id="SettingQuality">下载音质（仅 MP3）</string>
+    <string id="QualityStandard">标准 (128K MP3)</string>
+    <string id="QualityExhigh">极高 (320K MP3)</string>
+</strings>
