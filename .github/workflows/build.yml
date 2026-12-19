@@ -12,24 +12,50 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Decode Garmin Developer Key
         run: |
           mkdir -p /tmp/garmin
           echo "${{ secrets.GARMIN_DEV_KEY_B64 }}" | base64 -d > /tmp/garmin/developer_key.der
           chmod 600 /tmp/garmin/developer_key.der
 
-      - name: Build PRG for fr265
-        uses: blackshadev/connectiq-build-action@v9
+      - name: Cache Connect IQ SDK
+        id: sdk-cache
+        uses: actions/cache@v4
         with:
-          device: fr265
-          typeCheck: "3"
-          developerKey: /tmp/garmin/developer_key.der
-          jungle: ./monkey.jungle
-          output: ./build/JRmusic.prg
+          path: /tmp/ciq-sdk
+          key: ciq-sdk-linux-${{ hashFiles('.github/workflows/build.yml') }}
 
-      - name: Cleanup Developer Key
+      - name: Install Connect IQ SDK (if cache miss)
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        env:
+          CIQ_SDK_URL: ${{ secrets.CIQ_SDK_URL }}
+        run: |
+          mkdir -p /tmp/ciq-sdk /tmp/sdk-dl
+          curl -fsSL "$CIQ_SDK_URL" -o /tmp/sdk-dl/sdk.zip
+          unzip -q /tmp/sdk-dl/sdk.zip -d /tmp/ciq-sdk
+
+      - name: Build JRmusic.prg for fr265
+        run: |
+          mkdir -p ./build
+          MONKEYC=$(find /tmp/ciq-sdk -name monkeyc -type f 2>/dev/null | head -n 1)
+          test -n "$MONKEYC"
+          chmod +x "$MONKEYC"
+          "$MONKEYC" \
+            -d fr265 \
+            -f ./monkey.jungle \
+            -o ./build/JRmusic.prg \
+            -y /tmp/garmin/developer_key.der \
+            -l 1
+
+      - name: Cleanup Secrets
         if: always()
-        run: rm -rf /tmp/garmin
+        run: rm -rf /tmp/garmin /tmp/sdk-dl
 
       - name: Upload PRG Artifact
         uses: actions/upload-artifact@v4
